@@ -26,14 +26,27 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Ubicar carpeta del proyecto
+        run: |
+          if [ -f "package.json" ]; then
+            APP_DIR="."
+          elif [ -f "foko-v-final/package.json" ]; then
+            APP_DIR="foko-v-final"
+          else
+            PKG_PATH=$(find . -maxdepth 3 -name "package.json" ! -path "*/node_modules/*" | head -n 1)
+            APP_DIR=$(dirname "$PKG_PATH")
+          fi
+          echo "APP_DIR=$APP_DIR" >> $GITHUB_ENV
+
       - name: Instalar dependencias y compilar para GitHub Pages
         run: |
+          cd "${{ env.APP_DIR }}"
           npm install --legacy-peer-deps
           npx ng build --base-href /foko-v-final/
 
       - name: Preparar artefacto web
         run: |
-          FOUND_INDEX=$(find . -maxdepth 4 -name "index.html" ! -path "./src/*" ! -path "./node_modules/*" ! -path "./android/*" | head -n 1)
+          FOUND_INDEX=$(find "${{ env.APP_DIR }}" -maxdepth 4 -name "index.html" ! -path "*/src/*" ! -path "*/node_modules/*" ! -path "*/android/*" | head -n 1)
           BUILD_DIR=$(dirname "$FOUND_INDEX")
           echo "DEPLOY_DIR=$BUILD_DIR" >> $GITHUB_ENV
 
