@@ -41,6 +41,21 @@ jobs:
           cd "${{ env.APP_DIR }}"
           npm install --legacy-peer-deps
           npx ng build
+
+          FOUND_INDEX=$(find . -maxdepth 4 -name "index.html" ! -path "./src/*" ! -path "./node_modules/*" ! -path "./android/*" | head -n 1)
+          echo "INDEX encontrado en: $FOUND_INDEX"
+
+          if [ -z "$FOUND_INDEX" ]; then
+            echo "No se encontró index.html tras ng build"
+            exit 1
+          fi
+
+          BUILD_DIR=$(dirname "$FOUND_INDEX")
+          mkdir -p www
+          if [ "$BUILD_DIR" != "./www" ] && [ "$BUILD_DIR" != "www" ]; then
+            cp -r "$BUILD_DIR"/* www/
+          fi
+
           ls -la www
 
       - name: Configurar Capacitor Android y compilar APK
